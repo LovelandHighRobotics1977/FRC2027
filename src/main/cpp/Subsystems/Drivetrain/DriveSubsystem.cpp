@@ -1,0 +1,318 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+#include "Subsystems/Drivetrain/DriveSubsystem.hpp"
+#include "Headers/Headers.hpp"
+#include "Control/Autonomous.hpp" 
+//#include <pathplanner/lib/auto/AutoBuilder.h>
+//#include <pathplanner/lib/config/RobotConfig.h> UNCOMMENT THESE IF YOU WANT TO TRY PATHPLANNER
+#include <pathplanner/lib/controllers/PPHolonomicDriveController.h>
+#include <frc/geometry/Pose2d.h>
+#include <frc/kinematics/ChassisSpeeds.h>
+#include <frc/DriverStation.h>
+#include "Subsystems/Drivetrain/DriveSubsystem.hpp"
+#include "Subsystems/Drivetrain/Commands.hpp"
+#include "Subsystems/Drivetrain/SwerveModule.hpp"
+#include "headers/limelighthelpers.h"
+#include <frc/smartdashboard/SmartDashboard.h>
+#define LIME
+
+
+//using namespace pathplanner;
+DriveSubsystem::DriveSubsystem()
+   :m_frontLeft{Drivetrain::Module::Front::Left::Drive,
+				Drivetrain::Module::Front::Left::Angle,
+				Drivetrain::Module::Front::Left::Encoder,
+				Drivetrain::Module::Front::Left::MagnetOffset,},
+
+	m_frontRight{Drivetrain::Module::Front::Right::Drive,
+				 Drivetrain::Module::Front::Right::Angle,
+				 Drivetrain::Module::Front::Right::Encoder,
+				 Drivetrain::Module::Front::Right::MagnetOffset,},
+
+	m_rearLeft{Drivetrain::Module::Rear::Left::Drive,
+			   Drivetrain::Module::Rear::Left::Angle,
+			   Drivetrain::Module::Rear::Left::Encoder,
+			   Drivetrain::Module::Rear::Left::MagnetOffset,},
+
+	m_rearRight{Drivetrain::Module::Rear::Right::Drive,
+				Drivetrain::Module::Rear::Right::Angle,
+				Drivetrain::Module::Rear::Right::Encoder,
+				Drivetrain::Module::Rear::Right::MagnetOffset,},
+
+	m_odometry{DriveKinematics,
+				DriveSubsystem::GetHeading(),
+				{m_frontLeft.GetPosition(), m_frontRight.GetPosition(),
+				m_rearLeft.GetPosition(), m_rearRight.GetPosition()},
+				frc::Pose2d{}} 
+
+	{
+	
+	ResetWheels();
+	//RobotConfig config = RobotConfig::fromGUISettings();
+	       m_poseEstimator = new frc::SwerveDrivePoseEstimator<4>(
+        DriveKinematics,
+        DriveSubsystem::GetHeading(),
+        {m_frontLeft.GetPosition(), m_frontRight.GetPosition(),
+         m_rearLeft.GetPosition(), m_rearRight.GetPosition()},
+        frc::Pose2d{}
+    );
+
+	
+	}
+
+
+void DriveSubsystem::HubAutoAlign(){
+	double tx = LimelightHelpers::getTX("");  // Horizontal offset from crosshair to target in degrees
+	double ty = LimelightHelpers::getTY("");  // Vertical offset from crosshair to target in degrees
+
+	while(tx>2||tx<-2){
+	//units::angular_velocity::degrees_per_second_t
+	double KpAim = -3;
+	double KpDistance = -0.1;
+	double min_aim_command = 0.2;
+	tx = LimelightHelpers::getTX("");  // Horizontal offset from crosshair to target in degrees
+	ty = LimelightHelpers::getTY("");  // Vertical offset from crosshair to target in degrees
+	double heading_error = tx; //check sign
+    //double distance_error = -ty;
+    double steering_adjust = 0.0;
+	if (tx > 1.0){steering_adjust = KpAim*heading_error - min_aim_command;}
+    else if (tx < -1.0){steering_adjust = KpAim*heading_error + min_aim_command;}
+  //  double distance_adjust = KpDistance * distance_error;
+	DriveSubsystem::Drive({0_fps,0_fps,units::angular_velocity::degrees_per_second_t(steering_adjust)});
+	frc::SmartDashboard::PutNumber("tx",tx);
+	frc::SmartDashboard::PutNumber("ty",ty);}
+}
+
+void DriveSubsystem::drivetocoordinate(double destinationx, double destinationy, double destinationangle){ //new oct 9 2026
+	frc::Pose2d pose = m_poseEstimator->GetEstimatedPosition();
+	double currentx = pose.X().value();
+	double currenty = pose.Y().value();
+	double currentangle = pose.Rotation().Degrees().value();
+	double xerror = destinationx - currentx; double yerror = destinationy - currenty; double angleerror = destinationangle-currentangle;
+	int xvel = 0; int yvel = 0; int anglevel = 0;
+	if(xerror<0.05&&xerror>-.05){if(xerror<0){xvel=-5;}else{xvel = 5;}}else{xvel=0;}
+	if(yerror<0.05&&yerror>-.05){if(yerror<0){yvel=-5;}else{yvel = 5;}}else{yvel=0;}
+	if(angleerror<1&&angleerror>1){if(angleerror<0){anglevel=-10;}else{anglevel = 10;}}else{anglevel=0;}
+	DriveSubsystem::Drive({units::meters_per_second_t(xvel),units::meters_per_second_t(0),units::angular_velocity::degrees_per_second_t(anglevel)});
+}
+
+void DriveSubsystem::Periodic() {
+	OdometryData data;
+	
+	data.angle = units::degree_t(Gyro::GetInstance()->ahrs.GetYaw());
+
+	data.positions[0] = m_frontLeft.GetPosition();
+	data.positions[1] = m_frontRight.GetPosition();
+	data.positions[2] = m_rearLeft.GetPosition();
+	data.positions[3] = m_rearRight.GetPosition();
+
+	//m_odometry.Update(data.angle, data.positions);
+	m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions);//aug 23
+
+	#ifdef LIME
+		LimelightHelpers::SetRobotOrientation("", Gyro::GetInstance()->ahrs.GetYaw(), 0.0, 0.0, 0.0, 0.0, 0.0);
+		LimelightHelpers::PoseEstimate limelightMeasurement = LimelightHelpers::getBotPoseEstimate_wpiBlue("");
+		m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
+		m_poseEstimator->AddVisionMeasurement(
+  		  limelightMeasurement.pose,
+   		  limelightMeasurement.timestampSeconds
+		);
+	#endif
+	
+	Field2d::GetInstance()->m_field.SetRobotPose(m_poseEstimator->GetEstimatedPosition()); //replaced m_odometry.GetPose() with m_poseEstimator.GetEstimatedPosition()
+	frc::SmartDashboard::PutData("Field", &Field2d::GetInstance()->m_field); //new, this puts field2d on smartdashboard //aug 23
+
+	//frc::SmartDashboard::PutNumber("tx",LimelightHelpers::getTX(""));
+	//frc::SmartDashboard::PutNumber("ty",ty);
+
+			/*RobotConfig config = RobotConfig::fromGUISettings();
+
+	    AutoBuilder::configure(
+        [this](){ return this->GetPose(); }, 
+        [this](const frc::Pose2d& pose){  this->ResetOdometry({0_m, 0_m, 0_deg});}, 
+        [this](){ return this->getRobotRelativeSpeeds(); }, 
+        [this](const frc::ChassisSpeeds& speeds){this->driveRobotRelative(speeds);}, 
+        std::make_shared<PPHolonomicDriveController>( 
+            PIDConstants(0.0, 0.0, 0.0), // Translation 
+            PIDConstants(-8.0, 0.0, 0.0) // Rotation
+        ),
+        config, 
+        [this]() {  
+            auto alliance = frc::DriverStation::GetAlliance();
+            if (alliance) {
+                return alliance == frc::DriverStation::Alliance::kRed;
+            }
+            return false;
+        },
+        this
+	);*///This entire block is the relic of our 2025-2026 experimentation with pathplanner. I leave it here in the hope 
+	//that someday we can get pathplanner to work. Alas, it is but a distant hope. -Dinesh aug 23 2026
+
+}
+
+void DriveSubsystem::Drive(DriveData data) {
+	if(data.targetAprilTag){
+		fieldRelativeSpeeds = frc::ChassisSpeeds::FromFieldRelativeSpeeds(frc::ChassisSpeeds{data.forward, -data.strafe, -2.5_deg_per_s * nt::NetworkTableInstance::GetDefault().GetTable("limelight")->GetNumber("tx",0.0)}, DriveSubsystem::GetHeading());
+	}else{
+		fieldRelativeSpeeds = frc::ChassisSpeeds::FromFieldRelativeSpeeds(frc::ChassisSpeeds{data.forward, -data.strafe, data.rotate}, DriveSubsystem::GetHeading());
+		robotRelativeSpeeds = frc::ChassisSpeeds{data.forward, -data.strafe, data.rotate};
+	}
+
+	auto chosenSpeeds = data.fieldRelative ? fieldRelativeSpeeds : robotRelativeSpeeds;
+
+	auto states = DriveKinematics.ToSwerveModuleStates(chosenSpeeds, data.centerOfRotation);
+
+	DriveKinematics.DesaturateWheelSpeeds(&states, TeleoperatedMode::Parameter::Linear::Velocity);
+
+	auto [fl, fr, rl, rr] = states;
+	
+	m_frontLeft.SetDesiredState(fl);
+	m_frontRight.SetDesiredState(fr);
+	m_rearLeft.SetDesiredState(rl);
+	m_rearRight.SetDesiredState(rr);
+
+}
+void DriveSubsystem::driveRobotRelative(frc::ChassisSpeeds speeds){
+	auto states = DriveKinematics.ToSwerveModuleStates(speeds, frc::Translation2d{0_in,0_in});
+	DriveKinematics.DesaturateWheelSpeeds(&states, TeleoperatedMode::Parameter::Linear::Velocity);
+	auto [fl, fr, rl, rr] = states;
+	m_frontLeft.SetDesiredState(fl);
+	m_frontRight.SetDesiredState(fr);
+	m_rearLeft.SetDesiredState(rl);
+	m_rearRight.SetDesiredState(rr);
+}
+
+void DriveSubsystem::SetModuleStates(wpi::array<frc::SwerveModuleState, 4> desiredStates) {
+
+	DriveKinematics.DesaturateWheelSpeeds(&desiredStates, AutonomousMode::Parameter::Linear::Velocity);
+
+	m_frontLeft.SetDesiredState(desiredStates[0]);
+	m_frontRight.SetDesiredState(desiredStates[1]);
+	m_rearLeft.SetDesiredState(desiredStates[2]);
+	m_rearRight.SetDesiredState(desiredStates[3]);
+}
+
+frc::Rotation2d DriveSubsystem::GetHeading(){
+	if(Gyro::func()==false){
+	switch(frc::DriverStation::GetAlliance().value()){
+		case frc::DriverStation::kRed:
+			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			break;
+
+		case frc::DriverStation::kBlue:
+			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			break;
+
+		default:
+			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			break;
+	}}
+	else return units::degree_t{0};
+}
+
+frc2::SequentialCommandGroup DriveSubsystem::resetPose(frc::Pose2d pose) {
+	return frc2::SequentialCommandGroup(
+		frc2::InstantCommand( [this] {Gyro::GetInstance()->ahrs.Reset();} ),
+		frc2::InstantCommand( [this, pose] { DriveSubsystem::ResetOdometry(pose); } )
+	);
+}
+
+frc::Pose2d DriveSubsystem::GetPose() {
+	OdometryData data;
+	gyroAngle = units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+
+
+	data.positions[0] = m_frontLeft.GetPosition();
+	data.positions[1] = m_frontRight.GetPosition();
+	data.positions[2] = m_rearLeft.GetPosition();
+	data.positions[3] = m_rearRight.GetPosition();
+
+	//frc::Pose2d pose = m_poseEstimator->GetEstimatedPosition();
+	//if(pose.X().value()<0.3&&pose.Y().value()<.3){return m_odometry.Update(gyroAngle, data.positions);} //old swervedriveodometry
+	//else {
+		return m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions);//} //new aug 23 2026
+		//}
+}
+
+void DriveSubsystem::ResetOdometry(frc::Pose2d pose) {
+	OdometryData data;
+
+	data.angle = DriveSubsystem::GetHeading();
+
+	data.positions[0] = m_frontLeft.GetPosition();
+	data.positions[1] = m_frontRight.GetPosition();
+	data.positions[2] = m_rearLeft.GetPosition();
+	data.positions[3] = m_rearRight.GetPosition();
+
+	//m_odometry.ResetPosition(data.angle, data.positions, pose);
+	m_poseEstimator->ResetPosition(data.angle, data.positions, pose);//new aug 23 2026
+
+}
+void DriveSubsystem::ResetWheels() {
+	frc::ChassisSpeeds zeroSpeed;
+	auto wheel = DriveKinematics.ToSwerveModuleStates(zeroSpeed, frc::Translation2d{0_in,0_in});
+
+	auto [fl, fr, rl, rr] = wheel;
+
+	m_frontLeft.SetDesiredState(fl);
+	m_frontRight.SetDesiredState(fr);
+	m_rearLeft.SetDesiredState(rl);
+	m_rearRight.SetDesiredState(rr);
+}
+
+frc::ChassisSpeeds DriveSubsystem::getRobotRelativeSpeeds() {
+	return DriveKinematics.ToChassisSpeeds({m_frontLeft.GetState(), m_frontRight.GetState(), m_rearLeft.GetState(), m_rearRight.GetState()});
+}
+
+void DriveSubsystem::driveFromTagDuringAuto(){
+	AimFunctions::determineValues();
+	DriveSubsystem::Drive({
+		AimFunctions::getForwardSpeed() *  1_fps,
+		AimFunctions::getSideSpeed() * 1_fps,
+		AimFunctions::getRotationSpeed() * 1_deg_per_s,
+		0
+	});	
+}
+
+frc2::SequentialCommandGroup DriveSubsystem::AutoAlignLeft(DriveSubsystem *drive) {
+	return(
+		frc2::SequentialCommandGroup{
+			frc2::InstantCommand([drive] { drive->Drive({});}),
+			frc2::ParallelRaceGroup(
+				frc2::RunCommand([drive] { drive->driveFromTagDuringAuto();}),
+				frc2::WaitCommand(2_s)
+			),
+			frc2::ParallelRaceGroup(
+				frc2::RunCommand([drive] { drive->Drive({0_fps, 0.9_fps, 0_deg_per_s, 0});}, {drive}),
+				frc2::WaitCommand(1_s)
+			)
+
+		}
+	);
+}
+
+frc2::SequentialCommandGroup DriveSubsystem::AutoAlignRight(DriveSubsystem *drive) {
+	return(
+		frc2::SequentialCommandGroup{
+			frc2::InstantCommand([drive] { drive->Drive({});}),
+			frc2::ParallelRaceGroup(
+				frc2::RunCommand([drive] { drive->driveFromTagDuringAuto();}),
+				frc2::WaitCommand(2_s)
+			),
+			frc2::ParallelRaceGroup(
+				frc2::RunCommand([drive] { drive->Drive({0_fps, -0.8_fps, 0_deg_per_s, 0});}, {drive}),
+				frc2::WaitCommand(1_s)
+			)
+		}
+	);
+}
+// change these into commands that will be ran on button press
+
+
+
+
+
+
+
