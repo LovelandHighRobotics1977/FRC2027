@@ -114,11 +114,14 @@ void DriveSubsystem::Periodic() {
 	#ifdef LIME
 		LimelightHelpers::SetRobotOrientation("", Gyro::GetInstance()->ahrs.GetYaw(), 0.0, 0.0, 0.0, 0.0, 0.0);
 		LimelightHelpers::PoseEstimate limelightMeasurement = LimelightHelpers::getBotPoseEstimate_wpiBlue("");
-		m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
-		m_poseEstimator->AddVisionMeasurement(
-  		  limelightMeasurement.pose,
-   		  limelightMeasurement.timestampSeconds
-		);
+
+		if(limelightMeasurement.tagCount > 0)/*new dec 28 26*/{
+			m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
+			m_poseEstimator->AddVisionMeasurement(
+  		 	 limelightMeasurement.pose,
+   		  	 limelightMeasurement.timestampSeconds
+			);
+		}
 	#endif
 	
 	Field2d::GetInstance()->m_field.SetRobotPose(m_poseEstimator->GetEstimatedPosition()); //replaced m_odometry.GetPose() with m_poseEstimator.GetEstimatedPosition()
@@ -195,7 +198,7 @@ void DriveSubsystem::SetModuleStates(wpi::array<frc::SwerveModuleState, 4> desir
 }
 
 frc::Rotation2d DriveSubsystem::GetHeading(){
-	if(Gyro::func()==false){
+	if(Gyro::func()==true){
 	switch(frc::DriverStation::GetAlliance().value()){
 		case frc::DriverStation::kRed:
 			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};

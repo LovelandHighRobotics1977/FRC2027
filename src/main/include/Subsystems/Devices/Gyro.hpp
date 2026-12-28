@@ -23,7 +23,8 @@ class Gyro {
 	static bool func(){
 		if ( !instance ){
 			return false;
-		}else return true;
+		}
+		else return true;
 	}
 
 	//AHRS ahrs{frc::I2C::Port::kMXP};
