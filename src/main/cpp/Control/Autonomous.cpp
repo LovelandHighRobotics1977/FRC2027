@@ -13,43 +13,21 @@
 #include "Subsystems/Drivetrain/AutoAim.hpp"
 #include <pathplanner/lib/auto/AutoBuilder.h>
 #include "Subsystems/Mechanism/MechFunctions.hpp"
-#include  <frc/smartdashboard/SmartDashboard.h>
-
 //#include "headers/limelighthelpers.h"
 
 Autonomous::Autonomous(DriveSubsystem *drive, MechFunctions *mechFunctions){
 	m_drive = drive;
 	m_mechFunctions = mechFunctions;
-	frc::SmartDashboard::PutNumber("Auto selector", 0);
-	frc::SmartDashboard::PutString("Auto info","Blue Left 0     Blue Right 1     Red Right 2     Red Left 3");
-
 }
 
 frc2::CommandPtr Autonomous::newAuto(){
-	/*auto drive = m_drive;
+	auto drive = m_drive;
 	auto mech = m_mechFunctions;
-	outerindex = frc::SmartDashboard::GetNumber("Auto selector",0);
 	return frc2::SequentialCommandGroup(
-		drive->resetPose({units::meter_t(locations[outerindex][0][0]), units::meter_t(locations[outerindex][0][1]), units::angle::degree_t(locations[outerindex][0][2])}),
-		frc2::SequentialCommandGroup(
-			frc2::InstantCommand([drive] { drive->Drive({});}),
-			
-			frc2::ParallelRaceGroup(
-				frc2::RunCommand([drive,this] { drive->Drive({units::velocity::meters_per_second_t(velocities[outerindex][0][0]), units::velocity::meters_per_second_t(velocities[outerindex][0][1]), units::angular_velocity::degrees_per_second_t(velocities[outerindex][0][2]),0});}, {drive}),
-				frc2::WaitCommand(.75_s),
-				mech->intakePivot(.1)
-			), mech->intakePivotCancel()//,mech->intake()
-		),
-		frc2::ParallelRaceGroup(mech->intake(),
-		frc2::RunCommand([drive,this] { drive->Drive({units::velocity::meters_per_second_t(velocities[outerindex][1][0]), units::velocity::meters_per_second_t(velocities[outerindex][1][1]), units::angular_velocity::degrees_per_second_t(velocities[outerindex][1][2]),0});}, {drive}),
-				frc2::WaitCommand(1.5_s)
-			),
-		frc2::ParallelRaceGroup(
-		frc2::RunCommand([drive,this] { drive->Drive({units::velocity::meters_per_second_t(velocities[outerindex][2][0]), units::velocity::meters_per_second_t(velocities[outerindex][2][1]), units::angular_velocity::degrees_per_second_t(velocities[outerindex][2][2]),0});}, {drive}),
-				frc2::WaitCommand(1.5_s)
-			) */
-
-/*		drive->resetPose({0_m, 0_m, 0_deg}),
+	/*	frc2::ParallelRaceGroup(
+			frc2::RunCommand([drive]{drive->HubAutoAlign();}),frc2::WaitCommand(3_s)
+	)*/
+		drive->resetPose({0_m, 0_m, 0_deg}),
 		frc2::ParallelCommandGroup(frc2::InstantCommand([mech]{mech->hardrev();}),
 		frc2::SequentialCommandGroup(
 			frc2::InstantCommand([drive] { drive->Drive({});}),
@@ -137,8 +115,8 @@ frc2::CommandPtr Autonomous::newAuto(){
 		)),
 
 		mech->intakeCancel(),
-		mech->shootCancel()*/
-	//).ToPtr();
+		mech->shootCancel()
+	).ToPtr();
 }
 
 /*frc2::CommandPtr RobotContainer::getAutonomousCommand(){

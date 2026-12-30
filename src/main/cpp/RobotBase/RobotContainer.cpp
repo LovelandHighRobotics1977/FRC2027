@@ -27,7 +27,6 @@ RobotContainer::RobotContainer() {
 	//pathplanner::NamedCommands::registerCommand("Shoot", std::move(m_mechanism.shoot()).ToPtr());
 	pathplanner::NamedCommands::registerCommand("Intake", std::move(m_mechanism.intake()).ToPtr());
 	pathplanner::NamedCommands::registerCommand("Rev", std::move(m_mechanism.rev()).ToPtr());
-	drivepointer = &m_drive;
 }
 
 /*frc2::Command * RobotContainer::getSelectedAutonomous() {
@@ -52,14 +51,17 @@ void RobotContainer::ConfigureDefaultCommands() {
 			m_driver.coast_mode_toggle });}, 
 		{&m_drive}
 	));
-	}
+	/*
+	m_mechanism.SetDefaultCommand(frc2::RunCommand( 
+		[this] { m_mechanism.alignArm(false); },
+		{&m_mechanism}
+	));
+	*/
+}
 
 void RobotContainer::ConfigureButtonBindings() {
 	frc2::Trigger resetGyro([this] { return m_driver.gyro_reset; });
 	resetGyro.OnTrue(frc2::InstantCommand( [] {Gyro::GetInstance()->ahrs.Reset();} ).ToPtr());
-
-	frc2::Trigger aim([this] { return m_driver.targetNearestAprilTag; });
-	resetGyro.WhileTrue(	frc2::RunCommand([this]{drivepointer->HubAutoAlign();}).ToPtr());
 
 	frc2::Trigger Mech_1_Foward([this] { return m_operator.Mech_1_Foward; });
 	Mech_1_Foward.WhileTrue(m_mechanism.Mech_1_Foward().ToPtr());

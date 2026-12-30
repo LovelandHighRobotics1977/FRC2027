@@ -62,6 +62,7 @@ DriveSubsystem::DriveSubsystem()
 	
 	}
 
+#ifdef LIME
 
 void DriveSubsystem::HubAutoAlign(){
 	double tx = LimelightHelpers::getTX("");  // Horizontal offset from crosshair to target in degrees
@@ -69,7 +70,7 @@ void DriveSubsystem::HubAutoAlign(){
 
 	while(tx>2||tx<-2){
 	//units::angular_velocity::degrees_per_second_t
-	double KpAim = -3;
+	double KpAim = -2;
 	double KpDistance = -0.1;
 	double min_aim_command = 0.2;
 	tx = LimelightHelpers::getTX("");  // Horizontal offset from crosshair to target in degrees
@@ -83,21 +84,10 @@ void DriveSubsystem::HubAutoAlign(){
 	DriveSubsystem::Drive({0_fps,0_fps,units::angular_velocity::degrees_per_second_t(steering_adjust)});
 	frc::SmartDashboard::PutNumber("tx",tx);
 	frc::SmartDashboard::PutNumber("ty",ty);}
-}
 
-void DriveSubsystem::drivetocoordinate(double destinationx, double destinationy, double destinationangle){ //new oct 9 2026
-	frc::Pose2d pose = m_poseEstimator->GetEstimatedPosition();
-	double currentx = pose.X().value();
-	double currenty = pose.Y().value();
-	double currentangle = pose.Rotation().Degrees().value();
-	double xerror = destinationx - currentx; double yerror = destinationy - currenty; double angleerror = destinationangle-currentangle;
-	int xvel = 0; int yvel = 0; int anglevel = 0;
-	if(xerror<0.05&&xerror>-.05){if(xerror<0){xvel=-5;}else{xvel = 5;}}else{xvel=0;}
-	if(yerror<0.05&&yerror>-.05){if(yerror<0){yvel=-5;}else{yvel = 5;}}else{yvel=0;}
-	if(angleerror<1&&angleerror>1){if(angleerror<0){anglevel=-10;}else{anglevel = 10;}}else{anglevel=0;}
-	DriveSubsystem::Drive({units::meters_per_second_t(xvel),units::meters_per_second_t(0),units::angular_velocity::degrees_per_second_t(anglevel)});
-}
 
+}
+#endif
 void DriveSubsystem::Periodic() {
 	OdometryData data;
 	
@@ -108,20 +98,16 @@ void DriveSubsystem::Periodic() {
 	data.positions[2] = m_rearLeft.GetPosition();
 	data.positions[3] = m_rearRight.GetPosition();
 
-	//m_odometry.Update(data.angle, data.positions);
 	m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions);//aug 23
 
 	#ifdef LIME
 		LimelightHelpers::SetRobotOrientation("", Gyro::GetInstance()->ahrs.GetYaw(), 0.0, 0.0, 0.0, 0.0, 0.0);
 		LimelightHelpers::PoseEstimate limelightMeasurement = LimelightHelpers::getBotPoseEstimate_wpiBlue("");
-
-		if(limelightMeasurement.tagCount > 0)/*new dec 28 26*/{
-			m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
-			m_poseEstimator->AddVisionMeasurement(
-  		 	 limelightMeasurement.pose,
-   		  	 limelightMeasurement.timestampSeconds
-			);
-		}
+		m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
+		m_poseEstimator->AddVisionMeasurement(
+  		  limelightMeasurement.pose,
+   		  limelightMeasurement.timestampSeconds
+		);
 	#endif
 	
 	Field2d::GetInstance()->m_field.SetRobotPose(m_poseEstimator->GetEstimatedPosition()); //replaced m_odometry.GetPose() with m_poseEstimator.GetEstimatedPosition()
@@ -232,11 +218,8 @@ frc::Pose2d DriveSubsystem::GetPose() {
 	data.positions[2] = m_rearLeft.GetPosition();
 	data.positions[3] = m_rearRight.GetPosition();
 
-	//frc::Pose2d pose = m_poseEstimator->GetEstimatedPosition();
-	//if(pose.X().value()<0.3&&pose.Y().value()<.3){return m_odometry.Update(gyroAngle, data.positions);} //old swervedriveodometry
-	//else {
-		return m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions);//} //new aug 23 2026
-		//}
+	//return m_odometry.Update(gyroAngle, data.positions); //old swervedriveodometry
+	return 	m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions); //new aug 23 2026
 }
 
 void DriveSubsystem::ResetOdometry(frc::Pose2d pose) {

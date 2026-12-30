@@ -1,4 +1,4 @@
-#ifndef _CONSTANTS_H
+#ifndef CONSTANTS_H
 #define _CONSTANTS_H
 
 #include "Headers/Libraries.hpp"
@@ -10,8 +10,8 @@
 namespace Drivetrain {
 	namespace Measurements {
 		namespace Frame {
-			static constexpr auto width = 27_in;
-			static constexpr auto length = 27_in;
+			static constexpr auto width = 25_in;
+			static constexpr auto length = 30_in;
 		}
 		namespace Gyroscope {
 			static constexpr auto xPosition = 22_in;
@@ -68,7 +68,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 8; 
 				static constexpr int Angle = 9;
 				static constexpr int Encoder = 10;
-				static constexpr units::turn_t MagnetOffset = 0.176758_tr;
+				static constexpr units::turn_t MagnetOffset = 0.851318_tr;
 				
 				static const frc::Translation2d Location = {
 					( + (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -80,7 +80,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 5; 
 				static constexpr int Angle = 6;
 				static constexpr int Encoder = 7;
-				static constexpr units::turn_t MagnetOffset = 0.074463_tr;
+				static constexpr units::turn_t MagnetOffset = 0.047119_tr;
 
 				static const frc::Translation2d Location = {
 					( + (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -93,7 +93,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 11; 
 				static constexpr int Angle = 12;
 				static constexpr int Encoder = 13;
-				static constexpr units::turn_t MagnetOffset = 0.042236_tr;
+				static constexpr units::turn_t MagnetOffset = 0.772949_tr;
 		
 				static const frc::Translation2d Location = {
 					( - (((Measurements::Frame::length)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -104,7 +104,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 2; 
 				static constexpr int Angle = 3;
 				static constexpr int Encoder = 4;
-				static constexpr units::turn_t MagnetOffset = 0.337646_tr;
+				static constexpr units::turn_t MagnetOffset = 0.920898_tr;
 				
 				
 				

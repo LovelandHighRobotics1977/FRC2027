@@ -35,18 +35,6 @@ public:
 private:
     DriveSubsystem* m_drive;
     MechFunctions* m_mechFunctions;
-    double locations[4][3][3]={{{4.5,7.59,-90},{5.64,7.59,180},{3.3,4.03,180}},//blue left
-    {{4.5,.46,90},{5.64,.46,-180},{3.3,4.03,180}},//blue right
-    {{11.94,7.59,-90},{10.8, 7.59, 0},{}},//red right
-    {{},{},{}}//red left
-    };
-    double velocities[4][5][3]={{{2,0,0},{0,-3,0}/*1.5*/,{-.44,0,-120}/*1.5s*/,{}},
-    {{3,0,0}},
-    {{-3,0,0}},
-    {{-3,0,0}}
-    };
-    int outerindex=0;
-
 };
 
 #endif  // _COMMANDS_AUTONOMOUS_H

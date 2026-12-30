@@ -8,14 +8,14 @@ class Mech_1 : public frc2::SubsystemBase {
 		Mech_1();
 
 		void setMech_1(double speed);
-		double reportSpeed();
 		
 	private:
 
 		ctre::phoenix6::hardware::TalonFX mech_1_1;
 	    ctre::phoenix6::configs::TalonFXConfiguration mech1_1MotorConfig{};
-		ctre::phoenix6::hardware::TalonFX mech_7;
-	    ctre::phoenix6::configs::TalonFXConfiguration mech7MotorConfig{};
+		ctre::phoenix6::hardware::TalonFX mech_1_2;
+	    ctre::phoenix6::configs::TalonFXConfiguration mech1_2MotorConfig{};
+
 		
 
 		

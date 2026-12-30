@@ -45,7 +45,7 @@ public:
 	frc2::SequentialCommandGroup AutoAlignLeft(DriveSubsystem *drive);
 	frc2::SequentialCommandGroup AutoAlignRight(DriveSubsystem *drive);
 	void ResetOdometry(frc::Pose2d pose);	frc::SwerveDrivePoseEstimator<4> *m_poseEstimator;//new aug 23
-	void drivetocoordinate(double destinationx, double destinationy, double destinationangle);
+
 private:
 	
 	void ResetWheels();

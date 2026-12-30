@@ -29,6 +29,7 @@ class Driver : public frc2::SubsystemBase {
 		double rotate;
 
 
+
 		/**
 		 * Update the controller variables 
 		 * @attention Each control scheme is defined in this function
@@ -39,7 +40,7 @@ class Driver : public frc2::SubsystemBase {
 			// Control Scheme Definitions
 			if(m_Joystick.GetName() == std::string{"X52 H.O.T.A.S."}){
 				//field_relative = !m_Joystick.GetRawButton(6); // 6 is not working
-				//field_relative = !m_Joystick.GetRawButton(15); //=1 //GetRawButton(?)
+				field_relative = !m_Joystick.GetRawButton(15); //=1 //GetRawButton(?)
 
 				gyro_reset = m_Joystick.GetRawButton(2);
 				
@@ -102,9 +103,9 @@ class Driver : public frc2::SubsystemBase {
 			frc::SlewRateLimiter<units::dimensionless::scalar> m_strafeLimiter{3 / 1_ms};
 			frc::SlewRateLimiter<units::dimensionless::scalar> m_rotateLimiter{3 / 1_ms};
 
-			double forward_deadzone = 0.1;
+			double forward_deadzone = 0.05;
 			double strafe_deadzone  = 0.25;
-			double rotate_deadzone  = 0.0;
+			double rotate_deadzone  = 0.1;
 	};
 
 class Operator : public frc2::SubsystemBase {
@@ -131,19 +132,10 @@ class Operator : public frc2::SubsystemBase {
 			Mech_2_Backward = m_XboxController.GetLeftStickButton();
 			Mech_3_Foward = m_XboxController.GetXButton();
 			Mech_3_Backward = m_XboxController.GetBButton();
-			Mech_4_Foward = m_XboxController.GetBackButton();
-			Mech_4_Backward = m_XboxController.GetStartButton();
-			if (m_XboxController.GetRightTriggerAxis() > 0.3) {
-				Mech_5_Foward = true;
-			} else {
-				Mech_5_Foward = false;
-			}	
-			if (m_XboxController.GetLeftTriggerAxis() > 0.3) {
-				Mech_5_Backward = true;
-			} else  {
-				Mech_5_Backward = false;
-			}
-
+			Mech_4_Foward = m_XboxController.GetXButton();
+			Mech_4_Backward = m_XboxController.GetBButton();
+			Mech_5_Foward = m_XboxController.GetXButton();
+			Mech_5_Backward = m_XboxController.GetBButton();
 			Mech_6_Foward = m_XboxController.GetYButton();
 			Mech_6_Backward = m_XboxController.GetAButton();
 			

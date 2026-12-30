@@ -1,6 +1,6 @@
 #include "subsystems/Mechanism/Mech.hpp"
 
-Mech_1::Mech_1() : mech_1_1{Mechanism::Mech_1_1}, mech_7{Mechanism::Mech_7}{
+Mech_1::Mech_1() : mech_1_1{Mechanism::Mech_1_1}, mech_1_2{Mechanism::Mech_1_2}{
     mech1_1MotorConfig.MotorOutput.WithNeutralMode(ctre::phoenix6::signals::NeutralModeValue::Coast);
     mech1_1MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::Clockwise_Positive);
     mech1_1MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(100));
@@ -9,31 +9,24 @@ Mech_1::Mech_1() : mech_1_1{Mechanism::Mech_1_1}, mech_7{Mechanism::Mech_7}{
     mech_1_1.GetConfigurator().Apply(mech1_1MotorConfig);
 
 
-    mech7MotorConfig.MotorOutput.WithNeutralMode(ctre::phoenix6::signals::NeutralModeValue::Coast);
-    mech7MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::CounterClockwise_Positive);
-    mech7MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(100));
-    mech7MotorConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = 1_s;
-    mech7MotorConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = 1_s;
-    mech_7.GetConfigurator().Apply(mech7MotorConfig); 
+    mech1_2MotorConfig.MotorOutput.WithNeutralMode(ctre::phoenix6::signals::NeutralModeValue::Coast);
+    mech1_2MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::CounterClockwise_Positive);
+    mech1_2MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(100));
+    mech1_2MotorConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = 1_s;
+    mech1_2MotorConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = 1_s;
+    mech_1_2.GetConfigurator().Apply(mech1_2MotorConfig); 
 
+    
 }
 
 void Mech_1::setMech_1(double speed){
     mech_1_1.Set(speed);
-    mech_7.Set(speed);
+    mech_1_2.Set(speed);
 }
-
-double Mech_1::reportSpeed(){
-    return mech_1_1.GetVelocity().GetValueAsDouble();
-}
-
 Mech_2::Mech_2() : mech_2{Mechanism::Mech_2}{
     mech2MotorConfig.MotorOutput.WithNeutralMode(ctre::phoenix6::signals::NeutralModeValue::Coast);
     mech2MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::CounterClockwise_Positive);
-    mech2MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(50));
-    mech2MotorConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = .5_s;
-    mech2MotorConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = .5_s;
-
+    mech2MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(20));
     mech_2.GetConfigurator().Apply(mech2MotorConfig);
 }
 
@@ -62,8 +55,8 @@ void Mech_4::setMech_4(double speed){
 }
 Mech_5::Mech_5() : mech_5{Mechanism::Mech_5}{
     mech5MotorConfig.MotorOutput.WithNeutralMode(ctre::phoenix6::signals::NeutralModeValue::Brake);
-    mech5MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::Clockwise_Positive);
-    mech5MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(50));
+    mech5MotorConfig.MotorOutput.WithInverted(ctre::phoenix6::signals::InvertedValue::CounterClockwise_Positive);
+    mech5MotorConfig.CurrentLimits.WithSupplyCurrentLimit(static_cast<units::current::ampere_t>(40));
     mech5MotorConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = .5_s;
     mech5MotorConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = .5_s;
     mech_5.GetConfigurator().Apply(mech5MotorConfig);

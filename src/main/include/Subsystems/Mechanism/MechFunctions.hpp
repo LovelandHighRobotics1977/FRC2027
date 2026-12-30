@@ -21,12 +21,10 @@ class MechFunctions : public frc2::SubsystemBase {
 		frc2::SequentialCommandGroup rev();
 		frc2::SequentialCommandGroup intake();
 		frc2::SequentialCommandGroup intakeCancel();
-				frc2::SequentialCommandGroup intakePivotCancel();
-
 		frc2::SequentialCommandGroup shoot(double f);
 		frc2::SequentialCommandGroup shootCancel();
-		frc2::InstantCommand intakePivot(double f);
 	frc2::StartEndCommand evilintake();
+	frc2::SequentialCommandGroup simplerev();
 	frc2::InstantCommand hardrev();
 	void Periodic();
 	private:
@@ -38,7 +36,7 @@ class MechFunctions : public frc2::SubsystemBase {
 		Mech_4 m_Mech_4;
 		Mech_5 m_Mech_5;
 		Mech_6 m_Mech_6;
-		double varyingspeed=1;
+		double varyingspeed=.4;
 
 };
 

@@ -8,7 +8,7 @@
 #include <frc/smartdashboard/SmartDashboard.h>
 class RobotContainer {
 	public:
-			DriveSubsystem m_drive; DriveSubsystem* drivepointer;
+			DriveSubsystem m_drive;
 		RobotContainer();
 		frc2::CommandPtr getAutonomousCommand();
 		frc2::Command * getSelectedAutonomous();
