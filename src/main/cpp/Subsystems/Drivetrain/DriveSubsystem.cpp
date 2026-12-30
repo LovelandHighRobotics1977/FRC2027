@@ -104,10 +104,10 @@ void DriveSubsystem::Periodic() {
 		LimelightHelpers::SetRobotOrientation("", Gyro::GetInstance()->ahrs.GetYaw(), 0.0, 0.0, 0.0, 0.0, 0.0);
 		LimelightHelpers::PoseEstimate limelightMeasurement = LimelightHelpers::getBotPoseEstimate_wpiBlue("");
 		m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
-		m_poseEstimator->AddVisionMeasurement(
+	if (limelightMeasurement.tagCount > 0) /*dec 29 26*/{	m_poseEstimator->AddVisionMeasurement(
   		  limelightMeasurement.pose,
    		  limelightMeasurement.timestampSeconds
-		);
+		);}
 	#endif
 	
 	Field2d::GetInstance()->m_field.SetRobotPose(m_poseEstimator->GetEstimatedPosition()); //replaced m_odometry.GetPose() with m_poseEstimator.GetEstimatedPosition()
@@ -209,17 +209,7 @@ frc2::SequentialCommandGroup DriveSubsystem::resetPose(frc::Pose2d pose) {
 }
 
 frc::Pose2d DriveSubsystem::GetPose() {
-	OdometryData data;
-	gyroAngle = units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
-
-
-	data.positions[0] = m_frontLeft.GetPosition();
-	data.positions[1] = m_frontRight.GetPosition();
-	data.positions[2] = m_rearLeft.GetPosition();
-	data.positions[3] = m_rearRight.GetPosition();
-
-	//return m_odometry.Update(gyroAngle, data.positions); //old swervedriveodometry
-	return 	m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions); //new aug 23 2026
+return m_poseEstimator->GetEstimatedPosition();
 }
 
 void DriveSubsystem::ResetOdometry(frc::Pose2d pose) {
