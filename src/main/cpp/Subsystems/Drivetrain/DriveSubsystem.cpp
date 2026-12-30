@@ -90,8 +90,9 @@ void DriveSubsystem::HubAutoAlign(){
 #endif
 void DriveSubsystem::Periodic() {
 	OdometryData data;
+	auto heading = -Gyro::GetInstance()->ahrs.GetYaw();
 	
-	data.angle = units::degree_t(Gyro::GetInstance()->ahrs.GetYaw());
+	data.angle = units::degree_t(heading);
 
 	data.positions[0] = m_frontLeft.GetPosition();
 	data.positions[1] = m_frontRight.GetPosition();
@@ -101,7 +102,7 @@ void DriveSubsystem::Periodic() {
 	m_poseEstimator->UpdateWithTime(frc::Timer::GetFPGATimestamp(),data.angle, data.positions);//aug 23
 
 	#ifdef LIME
-		LimelightHelpers::SetRobotOrientation("", Gyro::GetInstance()->ahrs.GetYaw(), 0.0, 0.0, 0.0, 0.0, 0.0);
+		LimelightHelpers::SetRobotOrientation("", heading, 0.0, 0.0, 0.0, 0.0, 0.0);
 		LimelightHelpers::PoseEstimate limelightMeasurement = LimelightHelpers::getBotPoseEstimate_wpiBlue("");
 		m_poseEstimator->SetVisionMeasurementStdDevs({0.5, 0.5, 9999999});
 	if (limelightMeasurement.tagCount > 0) /*dec 29 26*/{	m_poseEstimator->AddVisionMeasurement(
@@ -187,15 +188,15 @@ frc::Rotation2d DriveSubsystem::GetHeading(){
 	if(Gyro::func()==true){
 	switch(frc::DriverStation::GetAlliance().value()){
 		case frc::DriverStation::kRed:
-			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			return units::degree_t{-(Gyro::GetInstance()->ahrs.GetYaw())};
 			break;
 
 		case frc::DriverStation::kBlue:
-			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			return units::degree_t{-(Gyro::GetInstance()->ahrs.GetYaw())};
 			break;
 
 		default:
-			return units::degree_t{Gyro::GetInstance()->ahrs.GetYaw()};
+			return units::degree_t{-(Gyro::GetInstance()->ahrs.GetYaw())};
 			break;
 	}}
 	else return units::degree_t{0};

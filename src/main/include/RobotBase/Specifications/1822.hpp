@@ -10,8 +10,8 @@
 namespace Drivetrain {
 	namespace Measurements {
 		namespace Frame {
-			static constexpr auto width = 25_in;
-			static constexpr auto length = 30_in;
+			static constexpr auto width = 22_in;
+			static constexpr auto length = 22_in;
 		}
 		namespace Gyroscope {
 			static constexpr auto xPosition = 22_in;
@@ -56,7 +56,7 @@ namespace Drivetrain {
 					static constexpr double S = 0;
 					static constexpr double V = 0;
 					static constexpr double A = 0;
-					static constexpr double P = -8;
+					static constexpr double P = 8;
 					static constexpr double I = 0;
 					static constexpr double D = 0;
 				}
