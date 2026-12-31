@@ -13,20 +13,30 @@
 #include "Subsystems/Drivetrain/AutoAim.hpp"
 #include <pathplanner/lib/auto/AutoBuilder.h>
 #include "Subsystems/Mechanism/MechFunctions.hpp"
+#include "subsystems/Drivetrain/DriveToPose.hpp"
 //#include "headers/limelighthelpers.h"
 
 Autonomous::Autonomous(DriveSubsystem *drive, MechFunctions *mechFunctions){
 	m_drive = drive;
 	m_mechFunctions = mechFunctions;
 }
+frc2::CommandPtr Autonomous::newAuto() {
+    auto drive = m_drive;
+    return frc2::cmd::Sequence(
+        frc2::cmd::RunOnce([drive] {drive->ResetOdometry({0_m, 0_m, 0_deg});}, {drive}),
+        SwerveCommand::DriveToPose(drive, {.pose = {.5_m, 0_m, 0_deg}}),
+		frc2::cmd::RunOnce([drive] { drive->driveRobotRelative({}); }, {drive}),
+        frc2::cmd::Idle({drive})
+    );
+}
 
-frc2::CommandPtr Autonomous::newAuto(){
+/*frc2::CommandPtr Autonomous::newAuto(){
 	auto drive = m_drive;
 	auto mech = m_mechFunctions;
 	return frc2::SequentialCommandGroup(
 	/*	frc2::ParallelRaceGroup(
 			frc2::RunCommand([drive]{drive->HubAutoAlign();}),frc2::WaitCommand(3_s)
-	)*/
+	)*//*
 		drive->resetPose({0_m, 0_m, 0_deg}),
 		frc2::ParallelCommandGroup(frc2::InstantCommand([mech]{mech->hardrev();}),
 		frc2::SequentialCommandGroup(
@@ -117,7 +127,7 @@ frc2::CommandPtr Autonomous::newAuto(){
 		mech->intakeCancel(),
 		mech->shootCancel()
 	).ToPtr();
-}
+}*/
 
 /*frc2::CommandPtr RobotContainer::getAutonomousCommand(){
     // This method loads the auto when it is called, however, it is recommended

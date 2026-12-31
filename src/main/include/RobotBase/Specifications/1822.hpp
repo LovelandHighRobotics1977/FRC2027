@@ -68,7 +68,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 8; 
 				static constexpr int Angle = 9;
 				static constexpr int Encoder = 10;
-				static constexpr units::turn_t MagnetOffset = 0.851318_tr;
+				static constexpr units::turn_t MagnetOffset = 0.321777_tr;
 				
 				static const frc::Translation2d Location = {
 					( + (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -80,7 +80,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 5; 
 				static constexpr int Angle = 6;
 				static constexpr int Encoder = 7;
-				static constexpr units::turn_t MagnetOffset = 0.047119_tr;
+				static constexpr units::turn_t MagnetOffset = 0.075684_tr;
 
 				static const frc::Translation2d Location = {
 					( + (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -93,7 +93,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 11; 
 				static constexpr int Angle = 12;
 				static constexpr int Encoder = 13;
-				static constexpr units::turn_t MagnetOffset = 0.772949_tr;
+				static constexpr units::turn_t MagnetOffset = 0.994141_tr;
 		
 				static const frc::Translation2d Location = {
 					( - (((Measurements::Frame::length)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
@@ -104,7 +104,7 @@ namespace Drivetrain {
 				static constexpr int Drive = 2; 
 				static constexpr int Angle = 3;
 				static constexpr int Encoder = 4;
-				static constexpr units::turn_t MagnetOffset = 0.920898_tr;
+				static constexpr units::turn_t MagnetOffset = 0.495605_tr;
 				
 				
 				
