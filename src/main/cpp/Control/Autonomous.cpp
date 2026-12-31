@@ -22,12 +22,21 @@ Autonomous::Autonomous(DriveSubsystem *drive, MechFunctions *mechFunctions){
 }
 frc2::CommandPtr Autonomous::newAuto() {
     auto drive = m_drive;
-    return frc2::cmd::Sequence(
+   /* return frc2::cmd::Sequence(
         frc2::cmd::RunOnce([drive] {drive->ResetOdometry({0_m, 0_m, 0_deg});}, {drive}),
         SwerveCommand::DriveToPose(drive, {.pose = {.5_m, 0_m, 0_deg}}),
 		frc2::cmd::RunOnce([drive] { drive->driveRobotRelative({}); }, {drive}),
         frc2::cmd::Idle({drive})
-    );
+    );*/
+	return frc2::SequentialCommandGroup(
+		drive->resetPose({0_m, 0_m, 0_deg}),
+		frc2::SequentialCommandGroup(
+			frc2::InstantCommand([drive] { drive->Drive({});}),
+			frc2::ParallelRaceGroup(
+				frc2::RunCommand([drive] { drive->Drive({0_fps, 0_fps, 40_deg_per_s, 0});}, {drive}),
+				frc2::WaitCommand(6_s)
+			))
+		).ToPtr();
 }
 
 /*frc2::CommandPtr Autonomous::newAuto(){

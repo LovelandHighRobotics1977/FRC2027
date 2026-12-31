@@ -179,7 +179,7 @@ void RobotContainer::setAutoValues() {
 
 void RobotContainer::ConfigureDashboard() {
 
-	cs::UsbCamera DriveCamera = frc::CameraServer::StartAutomaticCapture(0);
+	//cs::UsbCamera DriveCamera = frc::CameraServer::StartAutomaticCapture(0);
 
 }
 /*frc2::CommandPtr RobotContainer::getAutonomousCommand() {
