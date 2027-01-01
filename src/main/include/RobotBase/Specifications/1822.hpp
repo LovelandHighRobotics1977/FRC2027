@@ -14,7 +14,7 @@ namespace Drivetrain {
 			static constexpr auto length = 22_in;
 		}
 		namespace Gyroscope {
-			static constexpr auto xPosition = 22_in;
+			static constexpr auto xPosition = 0_in;
 			static constexpr auto yPosition = 0_in; //24_in
 		}
 		namespace Wheel {
@@ -84,7 +84,7 @@ namespace Drivetrain {
 
 				static const frc::Translation2d Location = {
 					( + (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
-					( - (((Measurements::Frame::width)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::yPosition
+					( - (((Measurements::Frame::width)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::yPosition
 				};
 			}
 		}
@@ -96,7 +96,7 @@ namespace Drivetrain {
 				static constexpr units::turn_t MagnetOffset = 0.994141_tr;
 		
 				static const frc::Translation2d Location = {
-					( - (((Measurements::Frame::length)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
+					( - (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
 					( + (((Measurements::Frame::width)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::yPosition
 				};
 			}
@@ -109,8 +109,8 @@ namespace Drivetrain {
 				
 				
 				static const frc::Translation2d Location = {
-					( - (((Measurements::Frame::length)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
-					( - (((Measurements::Frame::width)/2) + Measurements::Wheel::offset)) - Measurements::Gyroscope::yPosition
+					( - (((Measurements::Frame::length)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::xPosition,
+					( - (((Measurements::Frame::width)/2) - Measurements::Wheel::offset)) - Measurements::Gyroscope::yPosition
 				};
 			}
 		}
