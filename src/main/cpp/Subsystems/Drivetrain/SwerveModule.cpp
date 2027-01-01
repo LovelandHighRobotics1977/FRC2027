@@ -36,29 +36,41 @@ SwerveModule::SwerveModule(const int driveMotorID,     const int angleMotorID,  
 
 	angleEncoderConfig.MagnetOffset = 1_tr-magnetOffset; //was 1-magnetOffset.value();, removing .value() and adding _tr to the one fixed a compile error
 	angleEncoderConfig.AbsoluteSensorDiscontinuityPoint = 1_tr;
-	angleEncoderConfig.SensorDirection = ctre::phoenix6::signals::InvertedValue::Clockwise_Positive;
+	angleEncoderConfig.SensorDirection = ctre::phoenix6::signals::SensorDirectionValue::Clockwise_Positive;
 	m_angleEncoder.GetConfigurator().Apply(angleEncoderConfig);
 }
 
+// Use -1 only when physical counterclockwise steering DECREASES the
+// configured CANcoder reading on all modules. +1 restores the original sign.
+// The same conversion works in both directions. Leave the Talon loop intact.
+static constexpr double kSteeringSign = -1.0;
+
 frc::SwerveModuleState SwerveModule::GetState() {
-	return {
-		(m_driveMotor.GetVelocity().GetValue().value() * Drivetrain::Module::Motor::Drive::distance_per_rotation)/1_s,
-		units::degree_t{m_angleEncoder.GetAbsolutePosition().GetValue()}
-	};
+    // WPILib expects a counterclockwise-positive wheel angle.
+    const auto angle = kSteeringSign * m_angleEncoder.GetAbsolutePosition().GetValue();
+    return {
+        (m_driveMotor.GetVelocity().GetValue().value() * Drivetrain::Module::Motor::Drive::distance_per_rotation) / 1_s,
+        units::degree_t{angle}
+    };
 }
 
 frc::SwerveModulePosition SwerveModule::GetPosition() {
-	return {
-		m_driveMotor.GetPosition().GetValue().value() * Drivetrain::Module::Motor::Drive::distance_per_rotation,
-		units::degree_t{m_angleEncoder.GetAbsolutePosition().GetValue()}
-	};
+    // The pose estimator must use the same steering convention as GetState().
+    const auto angle = kSteeringSign * m_angleEncoder.GetAbsolutePosition().GetValue();
+    return {
+        m_driveMotor.GetPosition().GetValue().value() * Drivetrain::Module::Motor::Drive::distance_per_rotation,
+        units::degree_t{angle}
+    };
 }
 
 void SwerveModule::SetDesiredState(const frc::SwerveModuleState& referenceState) {
+    // Optimize using measured and requested angles in WPILib coordinates.
+    const auto angle = kSteeringSign * m_angleEncoder.GetAbsolutePosition().GetValue();
+    state = referenceState;
+    state.Optimize(frc::Rotation2d{units::degree_t{angle}});
 
-	// Optimize the reference state to avoid spinning further than 90 degrees
-	state = frc::SwerveModuleState::Optimize(referenceState, units::degree_t{m_angleEncoder.GetAbsolutePosition().GetValue()});  
-	// Set the motor outputs.
-	m_angleMotor.SetControl(ctre::phoenix6::controls::PositionDutyCycle{units::turn_t{state.angle.Degrees()}});
-	m_driveMotor.Set((state.speed / Drivetrain::Movement::Maximum::Linear::Velocity).value());
+    // Convert the optimized target back to the Talon's existing sensor convention.
+    const auto target = kSteeringSign * units::turn_t{state.angle.Degrees()};
+    m_angleMotor.SetControl(ctre::phoenix6::controls::PositionDutyCycle{target});
+    m_driveMotor.Set((state.speed / Drivetrain::Movement::Maximum::Linear::Velocity).value());
 }
