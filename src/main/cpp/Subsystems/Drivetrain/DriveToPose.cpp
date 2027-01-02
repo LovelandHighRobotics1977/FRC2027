@@ -90,7 +90,11 @@ const auto reference = Sample(elapsed);
     const auto dx = reference.pose.X() - pose.X();
     const auto dy = reference.pose.Y() - pose.Y();
     const auto turn = (reference.pose.Rotation() - pose.Rotation()).Radians();
-    if (units::math::hypot(dx, dy) > 0.25_m || units::math::abs(turn) > 20_deg)return Fail(PoseResult::TrackingError);
+    if (units::math::hypot(dx, dy) > 0.25_m || units::math::abs(turn) > 20_deg)
+      return Fail(PoseResult::TrackingError);
+
+    // Add position feedback to the planned velocity. Fade it out at a pass
+    // so the next command inherits the requested velocity.
 
     //this is a pid of the velocity error with only the p
     double gain = 1.0;
@@ -99,14 +103,12 @@ const auto reference = Sample(elapsed);
     auto demand = reference.fieldVelocity; //Velocity the controller wants after applying position feedback and speed limits 
       demand.vx += gain * dx / 1_s;
       demand.vy += gain * dy / 1_s;
-      //angular velocity feedback section
-const auto rateError =reference.fieldVelocity.omega - measured.omega;
-demand.omega += gain * (1.5 * turn / 1_s + kTurnRateGain * rateError);
-
+     demand.omega += gain * 1.5 * turn / 1_s;
     //limits the speeds using the limit function
     demand = Limit(demand, limits.speed, limits.turn);
     //this limits the acceleration
-    output = output + Limit(demand - output, limits.acceleration * dt, limits.turnAcceleration * dt);
+    output = output + Limit(demand - output, limits.acceleration * dt,
+                            limits.turnAcceleration * dt);
 
   //this converts field relative velocities into robot relative. under the hood its some kind of matrix transformation
     const auto robot =
@@ -151,14 +153,6 @@ demand.omega += gain * (1.5 * turn / 1_s + kTurnRateGain * rateError);
   }
 
  private:
-//added 1-2-27 with v5.2
-//with this, the trapezoidprofile can only use 75% of acceleration to make room for angular velocity compensation
-static constexpr double kTurnPlanFraction = 0.75;
-// Gain applied to angular velocity error.
-static constexpr double kTurnRateGain = 0.10;
-static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
-
-
   static constexpr auto kPositionTolerance = 0.05_m;
   static constexpr auto kHeadingTolerance = 3_deg;
   static constexpr auto kSettleTime = 0.20_s;
@@ -188,7 +182,6 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
 
   // Choose one ramp time and finish time for X, Y and heading together.
   bool Plan() {
-    const auto plannedTurnAccel =limits.turnAcceleration * kTurnPlanFraction;
     const auto dx = goal.pose.X() - start.X();
     const auto dy = goal.pose.Y() - start.Y();
     const auto angle = (goal.pose.Rotation() - start.Rotation()).Radians();
@@ -202,7 +195,7 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
     if (units::math::abs(angle) < 1e-7_rad && (initial.omega != 0_rad_per_s || exit.omega != 0_rad_per_s)) return false;
       //timeout calculations section. it can never be more than 30s
     auto budget = 30_s;
-    if (goal.timeout) budget = std::min(budget,*goal.timeout - (moving ? 0_s : kSettleTime));
+    if (goal.timeout)budget = std::min(budget,*goal.timeout - (moving ? 0_s : kSettleTime));
 
     const auto minimum = std::max(distance / limits.speed, units::math::abs(angle) / limits.turn);
     const auto average = (initial + exit) / 2.0;
@@ -216,8 +209,10 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
         if (!allowed(cruise) ||
             Speed(cruise - initial) > limits.acceleration * ramp ||
             Speed(exit - cruise) > limits.acceleration * ramp ||
-            units::math::abs(cruise.omega - initial.omega) > plannedTurnAccel  * ramp ||
-            units::math::abs(exit.omega - cruise.omega) >plannedTurnAccel * ramp)
+            units::math::abs(cruise.omega - initial.omega) >
+                limits.turnAcceleration * ramp ||
+            units::math::abs(exit.omega - cruise.omega) >
+                limits.turnAcceleration * ramp)
           continue;
         const auto peak = 1.0 / width;
         //trapezoidprofile is kinda like a vector so you can emplace elements to it to create it
@@ -251,7 +246,8 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
     };
     return {{start.X() + travel(initial.vx, cruise.vx, exit.vx),
              start.Y() + travel(initial.vy, cruise.vy, exit.vy),
-             start.Rotation() + frc::Rotation2d{travel(initial.omega, cruise.omega, exit.omega)}},
+             start.Rotation() + frc::Rotation2d{travel(
+                                    initial.omega, cruise.omega, exit.omega)}},
             velocity};
   }
 
@@ -268,18 +264,24 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
   }
 
   // Tighten the tolerance for slow passes so a stopped robot cannot qualify.
-  static bool Matches(const frc::ChassisSpeeds& actual,const frc::ChassisSpeeds& target) {
+  static bool Matches(const frc::ChassisSpeeds& actual,
+                      const frc::ChassisSpeeds& target) {
     const auto targetSpeed = Speed(target);
     const auto speedTolerance = targetSpeed == 0_mps
                                     ? 0.05_mps
                                     : std::min(0.10_mps, targetSpeed * 0.25);
     units::radians_per_second_t turnTolerance = 5_deg_per_s;
-    if (target.omega != 0_rad_per_s)turnTolerance =std::min(turnTolerance, units::math::abs(target.omega) * 0.25);
-    return Speed(actual - target) <= speedTolerance &&units::math::abs(actual.omega - target.omega) <= turnTolerance;
+    if (target.omega != 0_rad_per_s)
+      turnTolerance =
+          std::min(turnTolerance, units::math::abs(target.omega) * 0.25);
+    return Speed(actual - target) <= speedTolerance &&
+           units::math::abs(actual.omega - target.omega) <= turnTolerance;
   }
 
 //small helper function that limits the x and y velocities of the argument chassisspeeds by the same scale. used in the execute.
-  static frc::ChassisSpeeds Limit(frc::ChassisSpeeds v,units::meters_per_second_t maxSpeed,units::radians_per_second_t maxTurn) {
+  static frc::ChassisSpeeds Limit(frc::ChassisSpeeds v,
+                                  units::meters_per_second_t maxSpeed,
+                                  units::radians_per_second_t maxTurn) {
     const auto speed = Speed(v);
     if (speed > maxSpeed) {
       const double scale = (maxSpeed / speed).value();
@@ -308,8 +310,11 @@ static_assert(kTurnPlanFraction > 0.0 &&kTurnPlanFraction <= 1.0);
 };
 
 //this commandptr, when invoked, creates a new drivetoposecommand and points to it for all its life
-frc2::CommandPtr DriveToPose(DriveSubsystem* drive, PoseGoal goal,PoseLimits limits,std::function<void(PoseResult)> onEnd) {
-  return frc2::CommandPtr{std::make_unique<DriveToPoseCommand>(drive, goal, limits, std::move(onEnd))};
+frc2::CommandPtr DriveToPose(DriveSubsystem* drive, PoseGoal goal,
+                             PoseLimits limits,
+                             std::function<void(PoseResult)> onEnd) {
+  return frc2::CommandPtr{std::make_unique<DriveToPoseCommand>(
+      drive, goal, limits, std::move(onEnd))};
 }
 
 }  
