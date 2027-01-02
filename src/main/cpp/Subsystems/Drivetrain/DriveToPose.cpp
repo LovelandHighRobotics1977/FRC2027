@@ -92,9 +92,6 @@ const auto reference = Sample(elapsed);
     const auto turn = (reference.pose.Rotation() - pose.Rotation()).Radians();
     if (units::math::hypot(dx, dy) > 0.25_m || units::math::abs(turn) > 20_deg)return Fail(PoseResult::TrackingError);
 
-    // Add position feedback to the planned velocity. Fade it out at a pass
-    // so the next command inherits the requested velocity.
-
     //this is a pid of the velocity error with only the p
     double gain = 1.0;
     if (moving)
@@ -102,12 +99,14 @@ const auto reference = Sample(elapsed);
     auto demand = reference.fieldVelocity; //Velocity the controller wants after applying position feedback and speed limits 
       demand.vx += gain * dx / 1_s;
       demand.vy += gain * dy / 1_s;
-     demand.omega += gain * 1.5 * turn / 1_s;
+      //angular velocity feedback section
+const auto rateError =reference.fieldVelocity.omega - measured.omega;
+demand.omega += gain * (1.5 * turn / 1_s + kTurnRateGain * rateError);
+
     //limits the speeds using the limit function
     demand = Limit(demand, limits.speed, limits.turn);
     //this limits the acceleration
-    output = output + Limit(demand - output, limits.acceleration * dt,
-                            limits.turnAcceleration * dt);
+    output = output + Limit(demand - output, limits.acceleration * dt, limits.turnAcceleration * dt);
 
   //this converts field relative velocities into robot relative. under the hood its some kind of matrix transformation
     const auto robot =

@@ -33,7 +33,7 @@ frc2::CommandPtr Autonomous::newAuto() {
     auto drive = m_drive;
     return frc2::cmd::Sequence(
         frc2::cmd::RunOnce([drive] {drive->ResetOdometry({0_m, 0_m, 0_deg});}, {drive}),
-        SwerveCommand::DriveToPose(drive, {.pose = {1_m, 0_m, 90_deg},/*.timeout={5_s}*/},{},
+        SwerveCommand::DriveToPose(drive, {.pose = {1_m, 0_m, 60_deg},/*.timeout={5_s}*/},{},
 			//{.turn = 60_deg_per_s, .turnAcceleration = 60_deg_per_s_sq},
             [drive](SwerveCommand::PoseResult result) {
                 auto pose = drive->GetPose();
