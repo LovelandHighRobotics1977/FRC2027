@@ -20,7 +20,7 @@ Autonomous::Autonomous(DriveSubsystem *drive, MechFunctions *mechFunctions){
 	m_drive = drive;
 	m_mechFunctions = mechFunctions;
 }
-frc2::CommandPtr Autonomous::newAuto() {
+/*frc2::CommandPtr Autonomous::newAuto() {
     auto drive = m_drive;
    return frc2::cmd::Sequence(
         frc2::cmd::RunOnce([drive] {drive->ResetOdometry({0_m, 0_m, 0_deg});}, {drive}),
@@ -28,7 +28,30 @@ frc2::CommandPtr Autonomous::newAuto() {
 		frc2::cmd::RunOnce([drive] { drive->driveRobotRelative({}); }, {drive}),
         frc2::cmd::Idle({drive})
     );
+}*/
+frc2::CommandPtr Autonomous::newAuto() {
+    auto drive = m_drive;
+    return frc2::cmd::Sequence(
+        frc2::cmd::RunOnce([drive] {drive->ResetOdometry({0_m, 0_m, 0_deg});}, {drive}),
+        SwerveCommand::DriveToPose(drive, {.pose = {1_m, 0_m, 90_deg}},{},
+			//{.turn = 60_deg_per_s, .turnAcceleration = 60_deg_per_s_sq},
+            [drive](SwerveCommand::PoseResult result) {
+                auto pose = drive->GetPose();
+                std::printf(
+                    "Result = %d, X = %.3f, Y = %.3f, "
+                    "Heading = %.2f degrees\n",
+                    static_cast<int>(result),
+                    pose.X().value(),
+                    pose.Y().value(),
+                    pose.Rotation().Degrees().value()
+                );
+            }
+        ),
+        frc2::cmd::RunOnce([drive] {drive->driveRobotRelative({});}, {drive}),
+        frc2::cmd::Idle({drive})
+    );
 }
+
 
 /*frc2::CommandPtr Autonomous::newAuto(){
 	auto drive = m_drive;

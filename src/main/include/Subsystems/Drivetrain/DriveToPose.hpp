@@ -25,10 +25,10 @@ struct PoseGoal {
 
 // Limits for the whole translation vector and for turning respectively
 struct PoseLimits {
-  units::meters_per_second_t speed{0.30_mps};
-  units::meters_per_second_squared_t acceleration{0.50_mps_sq};
-  units::radians_per_second_t turn{30_deg_per_s};
-  units::radians_per_second_squared_t turnAcceleration{60_deg_per_s_sq};
+  units::meters_per_second_t speed{10_mps};
+  units::meters_per_second_squared_t acceleration{2_mps_sq};
+  units::radians_per_second_t turn{180_deg_per_s};
+  units::radians_per_second_squared_t turnAcceleration{360_deg_per_s_sq};
 };
 
 enum class PoseResult {

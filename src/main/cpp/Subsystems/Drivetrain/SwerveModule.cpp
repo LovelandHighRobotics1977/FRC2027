@@ -42,7 +42,7 @@ SwerveModule::SwerveModule(const int driveMotorID,     const int angleMotorID,  
 
 // Use -1 only when physical counterclockwise steering DECREASES the
 // configured CANcoder reading on all modules. +1 restores the original sign.
-// The same conversion works in both directions. Leave the Talon loop intact.
+// The same conversion works in both directions. 
 static constexpr double kSteeringSign = -1.0;
 
 frc::SwerveModuleState SwerveModule::GetState() {
