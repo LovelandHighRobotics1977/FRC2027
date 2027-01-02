@@ -34,7 +34,7 @@ RobotContainer::RobotContainer() {
 using namespace pathplanner;
 frc2::CommandPtr RobotContainer::getAutonomousCommand() {
   //return m_auto.newAuto();
-  return std::move(a_newAuto);
+  return m_auto.newAuto();
 }
 void RobotContainer::ConfigureDefaultCommands() {
 	m_driver.SetDefaultCommand(frc2::RunCommand( [this] { m_driver.update(); } , {&m_driver} ));

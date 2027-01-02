@@ -46,8 +46,9 @@ class RobotContainer {
 	private:
 
     frc::SendableChooser<frc2::Command *> autoChooser;	
-	Autonomous m_auto =  Autonomous(&m_drive, &m_mechanism);
-	frc2::CommandPtr a_newAuto = std::move(m_auto.newAuto());  
+	//Autonomous m_auto =  Autonomous(&m_drive, &m_mechanism);
+	//frc2::CommandPtr a_newAuto = std::move(m_auto.newAuto());  
+	Autonomous m_auto{&m_drive, &m_mechanism};
 
 };
 	
