@@ -1,5 +1,5 @@
-#pragma once
-
+#ifndef _DRIVE_TO_POSE_H
+#define _DRIVE_TO_POSE_H
 #include <frc/geometry/Pose2d.h>
 #include <frc/kinematics/ChassisSpeeds.h>
 #include <frc2/command/CommandPtr.h>
@@ -10,6 +10,7 @@
 #include <functional>
 #include <optional>
 
+//forward declaration is more efficient than including it
 class DriveSubsystem;
 
 //I put drivetopose things in our already existing swervecommand namespace
@@ -41,7 +42,7 @@ enum class PoseResult {
 };
 //ai generated summary cause I was lazy
 /**
- * Create one DriveToPose V4 command for a WPILib command group or a stop.
+ * Create one DriveToPose V5.2 command for a WPILib command group or a stop.
  * The drive must outlive the command. The command reads its start pose when
  * scheduled and reports the result once through the optional onEnd callback.
  *
@@ -57,3 +58,4 @@ frc2::CommandPtr DriveToPose(DriveSubsystem* drive, PoseGoal goal,
                              std::function<void(PoseResult)> onEnd = {});
 
 }  // namespace SwerveCommand
+#endif

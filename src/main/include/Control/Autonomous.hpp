@@ -31,6 +31,10 @@ class Autonomous{
    // void setAutoRoutineValues(int position, int targetR, int targetB, std::optional<frc::DriverStation::Alliance> color);
 public:
     frc2::CommandPtr newAuto();
+    frc2::CommandPtr auto1();
+    frc2::CommandPtr auto2();
+    frc2::CommandPtr auto3();
+    
     Autonomous(DriveSubsystem *drive, MechFunctions *mechFunctions);
 private:
     DriveSubsystem* m_drive;

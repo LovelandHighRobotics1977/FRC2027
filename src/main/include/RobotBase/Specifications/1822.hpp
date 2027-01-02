@@ -1,4 +1,4 @@
-#ifndef CONSTANTS_H
+#ifndef _CONSTANTS_H
 #define _CONSTANTS_H
 
 #include "Headers/Libraries.hpp"
@@ -140,4 +140,4 @@ namespace Drivetrain {
 	}
 }
 
-#endif // CONSTANTS_H
+#endif // _CONSTANTS_H

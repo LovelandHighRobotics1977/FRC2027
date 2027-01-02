@@ -1,5 +1,5 @@
 #ifndef _TELEOP_PARAMETERS_H
-#define _TELEPOP_PARAMETERS_H
+#define _TELEOP_PARAMETERS_H
 
 #include "RobotBase/specifications/RobotSpecifications.hpp"
 
