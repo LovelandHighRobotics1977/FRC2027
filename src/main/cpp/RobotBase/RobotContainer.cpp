@@ -19,14 +19,12 @@
 #include "Subsystems/Mechanism/MechFunctions.hpp"
 
 RobotContainer::RobotContainer() {
-	frc::SmartDashboard::PutData("Auto", &autoChooser);
+	//frc::SmartDashboard::PutData("Auto", &autoChooser);
 	ConfigureDashboard();
 	ConfigureButtonBindings();
 	ConfigureDefaultCommands();
 	ConfigureAutonomousChooser();
 	//pathplanner::NamedCommands::registerCommand("Shoot", std::move(m_mechanism.shoot()).ToPtr());
-	pathplanner::NamedCommands::registerCommand("Intake", std::move(m_mechanism.intake()).ToPtr());
-	pathplanner::NamedCommands::registerCommand("Rev", std::move(m_mechanism.rev()).ToPtr());
 }
 
 /*frc2::Command * RobotContainer::getSelectedAutonomous() {

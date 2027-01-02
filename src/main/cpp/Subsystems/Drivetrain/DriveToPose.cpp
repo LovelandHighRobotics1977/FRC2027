@@ -40,7 +40,7 @@ namespace SwerveCommand {
       return value.value() > 0 && std::isfinite(value.value());
     };
     if (!drive || !Valid(goal.pose, goal.fieldVelocity) ||
-        !positive(goal.timeout) || !positive(limits.speed) ||
+        (goal.timeout && !positive(*goal.timeout)) || !positive(limits.speed) ||
         !positive(limits.acceleration) || !positive(limits.turn) ||
         !positive(limits.turnAcceleration) || (moving && !IsComposed())) {
       return Fail(PoseResult::InvalidInput);
@@ -62,6 +62,7 @@ namespace SwerveCommand {
 //this makes the trapezoidprofile. this isn't a functional programming, the function modifies the profile inside itself without returning anything
 if (!Plan())return Fail(PoseResult::Infeasible);//if its moving to beginwith/initial velocities and it refuses to plan,
       // it fails because that would break everything worse
+timeout = goal.timeout.value_or(CalculateTimeout());
 
     startTime = lastTime = frc::Timer::GetFPGATimestamp();
   }
@@ -74,7 +75,7 @@ if (!Plan())return Fail(PoseResult::Infeasible);//if its moving to beginwith/ini
     const auto elapsed = now - startTime;
     lastTime = now;
     //checks for any sort of time or sensor discrepancies
-    if (elapsed >= goal.timeout) return Fail(PoseResult::TimedOut);
+    if (elapsed >= timeout) return Fail(PoseResult::TimedOut);
     if (dt < 0_s || dt > 100_ms) return Fail(PoseResult::LoopDelay);
     if (!ReadSensors()) return;
 
@@ -170,6 +171,15 @@ const auto reference = Sample(elapsed);
     return !result;
   }
 
+  //calculates the timeout for each path
+  //after duration, 1st number is percentage scale factor of duration (eg .25 is 25%). this allows 25% or x% more time than the
+  //calculated ideal path time should take.
+  //and the others are the limits that you want your timeout time to fit in
+  units::second_t CalculateTimeout() const {
+    const auto margin = std::clamp(duration * 0.5, 0.75_s, 2_s);
+    return duration + margin + (moving ? 0_s : kSettleTime);
+}
+
   // Choose one ramp time and finish time for X, Y and heading together.
   bool Plan() {
     const auto dx = goal.pose.X() - start.X();
@@ -183,8 +193,10 @@ const auto reference = Sample(elapsed);
     const auto distance = units::math::hypot(dx, dy);
     if (distance < 1e-7_m && (Speed(initial) > 0_mps || Speed(exit) > 0_mps))return false;
     if (units::math::abs(angle) < 1e-7_rad && (initial.omega != 0_rad_per_s || exit.omega != 0_rad_per_s)) return false;
+      //timeout calculations section. it can never be more than 30s
+    auto budget = 30_s;
+    if (goal.timeout)budget = std::min(budget,*goal.timeout - (moving ? 0_s : kSettleTime));
 
-    const auto budget = std::min(60_s, goal.timeout - (moving ? 0_s : kSettleTime));
     const auto minimum = std::max(distance / limits.speed, units::math::abs(angle) / limits.turn);
     const auto average = (initial + exit) / 2.0;
     // this section finds the time it will cruise for in the trapezoidprofile
@@ -292,7 +304,7 @@ const auto reference = Sample(elapsed);
   frc::ChassisSpeeds initial, cruise, measured, output; //output is Velocity the controller requests after applying acceleration limits
   //measured is Velocity calculated from the actual swerve module measurements
   //curise is velocity during the cruise period of a trapezoid movement
-  units::second_t startTime{}, lastTime{}, duration{}, ramp{};
+  units::second_t startTime{}, lastTime{}, duration{}, ramp{}, timeout{};
   std::optional<units::second_t> settledSince;
   std::optional<frc::TrapezoidProfile<units::dimensionless::scalar>> profile;
 };

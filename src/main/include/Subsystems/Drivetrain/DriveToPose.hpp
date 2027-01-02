@@ -18,12 +18,10 @@ namespace SwerveCommand {
 struct PoseGoal {
   frc::Pose2d pose;
   frc::ChassisSpeeds fieldVelocity{};
-  units::second_t timeout{5_s};
-  // On consecutive legs pass the previous goal's fieldVelocity here. Otherwise use the measured start velocity, avoids a one-cycle sensor lag
+  std::optional<units::second_t> timeout{};
   std::optional<frc::ChassisSpeeds> entryVelocity{};
 };
 
-// Limits for the whole translation vector and for turning respectively
 struct PoseLimits {
   units::meters_per_second_t speed{10_mps};
   units::meters_per_second_squared_t acceleration{2_mps_sq};
